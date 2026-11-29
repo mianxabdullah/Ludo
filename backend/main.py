@@ -44,3 +44,7 @@ def get_state():
 def new_game(body: NewGame):
     return run(game.new_game, body.mode, body.players, body.humans, body.names)
 
+@app.post("/api/restart")
+def restart():
+    return run(game.restart)
+
