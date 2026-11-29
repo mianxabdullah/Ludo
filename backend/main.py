@@ -52,3 +52,7 @@ def restart():
 def quit_game():
     return run(game.quit)
 
+@app.post("/api/roll")
+def roll():
+    return run(game.roll)
+
