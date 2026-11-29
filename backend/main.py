@@ -48,3 +48,7 @@ def new_game(body: NewGame):
 def restart():
     return run(game.restart)
 
+@app.post("/api/quit")
+def quit_game():
+    return run(game.quit)
+
