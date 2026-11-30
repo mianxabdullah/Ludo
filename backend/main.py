@@ -60,3 +60,8 @@ def roll():
 def move(body: Move):
     return run(game.move, body.piece)
 
+
+@app.post("/api/cpu-step")
+def cpu_step():
+    return run(game.cpu_step)
+
