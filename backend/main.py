@@ -56,3 +56,7 @@ def quit_game():
 def roll():
     return run(game.roll)
 
+@app.post("/api/move")
+def move(body: Move):
+    return run(game.move, body.piece)
+
