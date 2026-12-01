@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ludo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <noscript>JavaScript is required to play this game.</noscript>
+
+    <!-- Main menu -->
+    <section id="menu" class="screen">
+        <h1>Ludo</h1>
+        <button id="btnNew">New Game</button>
+        <button id="btnRulesMenu">Rules</button>
+        <button id="btnQuitMenu">Quit</button>
+        <p id="bye" hidden>Thanks for playing. You can close this tab.</p>
+    </section>
+
+    <!-- Setup -->
+    <section id="setup" class="screen" hidden>
+        <h2>New Game</h2>
+        <label>Mode
+            <select id="mode">
+                <option value="single">Single Player</option>
+                <option value="multi">Multiplayer</option>
+            </select>
+        </label>
+        <label>Players
+            <select id="players">
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+            </select>
+        </label>
+        <label id="humansRow" hidden>Human players
+            <select id="humans"></select>
+        </label>
+        <div id="names"></div>
+        <p id="setupError" class="error"></p>
+        <button id="btnStart">Start Game</button>
+        <button id="btnBack">Back</button>
+    </section>
+
+    <!-- Game -->
+    <section id="game" class="screen" hidden>
+        <div class="layout">
+            <div id="board"></div>
+            <aside>
+                <h2 id="turn"></h2>
+                <div id="dice">-</div>
+                <button id="btnRoll">Roll</button>
+                <p id="notice" class="error"></p>
+                <div id="progress"></div>
+                <ul id="log"></ul>
+                <div class="controls">
+                    <button id="btnRestart">Restart</button>
+                    <button id="btnNewGame">New Game</button>
+                    <button id="btnQuit">Quit</button>
+                    <button id="btnRules">Rules</button>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- Rules -->
+    <dialog id="rules">
+        <h3>Rules</h3>
+        <ul>
+            <li>Roll the dice. A six lets a piece leave the start.</li>
+            <li>Pieces move clockwise. You need the exact number to finish.</li>
+            <li>Landing on an opponent captures it (not on safe squares).</li>
+            <li>A six, a capture or a finished piece gives another roll.</li>
+            <li>Every three sixes in a row are cancelled.</li>
+            <li>First player with all 4 pieces home wins.</li>
+        </ul>
+        <button id="btnCloseRules">Close</button>
+    </dialog>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
