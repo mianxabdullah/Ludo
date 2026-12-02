@@ -1,0 +1,198 @@
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 16px;
+}
+
+.screen {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.screen label {
+    display: block;
+    margin: 10px 0;
+}
+
+.screen input,
+.screen select {
+    padding: 6px;
+    margin-left: 8px;
+}
+
+button {
+    padding: 8px 16px;
+    margin: 4px;
+    border: none;
+    border-radius: 6px;
+    background: #1e3a8a;
+    color: #fff;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+.error {
+    color: #c62828;
+    min-height: 1.2em;
+}
+
+.layout {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+aside {
+    width: 280px;
+    text-align: left;
+}
+
+/* Board */
+#board {
+    position: relative;
+    width: min(90vw, 600px);
+    aspect-ratio: 1;
+    background: #fff;
+    border: 2px solid #333;
+}
+
+.cell,
+.yard,
+.slot,
+.centre {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+.cell {
+    width: calc(100% / 15);
+    height: calc(100% / 15);
+    border: 1px solid #999;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.yard {
+    width: 40%;
+    height: 40%;
+    opacity: 0.35;
+}
+
+.slot {
+    width: calc(100% / 15);
+    height: calc(100% / 15);
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #666;
+}
+
+.centre {
+    left: 40%;
+    top: 40%;
+    width: 20%;
+    height: 20%;
+    background: #ddd;
+    border: 1px solid #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+}
+
+.red {
+    background: #e53935;
+}
+
+.green {
+    background: #43a047;
+}
+
+.yellow {
+    background: #fdd835;
+}
+
+.blue {
+    background: #1e88e5;
+}
+
+/* Pieces */
+.piece {
+    position: absolute;
+    width: 4.6%;
+    height: 4.6%;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 2px solid #111;
+    transition: left 0.15s, top 0.15s;
+    z-index: 2;
+}
+
+.piece.movable {
+    outline: 3px solid #000;
+    animation: pulse 0.8s infinite alternate;
+    z-index: 3;
+}
+
+@keyframes pulse {
+    to {
+        box-shadow: 0 0 10px 4px #fff;
+    }
+}
+
+/* Side panel */
+#dice {
+    width: 60px;
+    height: 60px;
+    line-height: 60px;
+    font-size: 32px;
+    text-align: center;
+    background: #fff;
+    border: 2px solid #333;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+.player-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+.player-row.active {
+    font-weight: bold;
+}
+
+.dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid #111;
+}
+
+#log {
+    font-size: 13px;
+    padding-left: 18px;
+    color: #444;
+}
+
+dialog {
+    max-width: 400px;
+    text-align: left;
+}
