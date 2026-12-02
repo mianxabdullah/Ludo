@@ -7,6 +7,7 @@ from typing import List, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from controller import Controller, GameError
@@ -21,14 +22,17 @@ app.add_middleware(
 
 game = Controller()  # one game at a time
 
+
 class NewGame(BaseModel):
     mode: Literal["single", "multi"]
     players: int
     humans: int = 1
     names: List[str] = []
 
+
 class Move(BaseModel):
     piece: int
+
 
 def run(action, *args):
     try:
@@ -36,25 +40,31 @@ def run(action, *args):
     except GameError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
 @app.get("/api/state")
 def get_state():
     return game.snapshot()
+
 
 @app.post("/api/new")
 def new_game(body: NewGame):
     return run(game.new_game, body.mode, body.players, body.humans, body.names)
 
+
 @app.post("/api/restart")
 def restart():
     return run(game.restart)
+
 
 @app.post("/api/quit")
 def quit_game():
     return run(game.quit)
 
+
 @app.post("/api/roll")
 def roll():
     return run(game.roll)
+
 
 @app.post("/api/move")
 def move(body: Move):
@@ -65,3 +75,8 @@ def move(body: Move):
 def cpu_step():
     return run(game.cpu_step)
 
+
+# Serve the frontend (step 7). Must stay last.
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+if FRONTEND.exists():
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
