@@ -72,6 +72,7 @@ class GameState:
             "current": self.current,
             "dice_value": self.dice_value,
             "pending_rolls": self.pending_rolls,
+            "rolls_collected": list(self.rolls_collected),
             "winner": self.winner,
             "finished": self.finished,
             "message": self.message,
