@@ -2,6 +2,7 @@
 # FastAPI routes. Only passes requests to the controller.
 # Run (inside backend/): uvicorn main:app --reload
 
+import mimetypes
 from pathlib import Path
 from typing import List, Literal
 
@@ -11,6 +12,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from controller import Controller, GameError
+
+# Windows can map .js to text/plain, which blocks ES modules in the browser.
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 app = FastAPI(title="Ludo")
 app.add_middleware(
