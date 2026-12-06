@@ -20,6 +20,7 @@ class Controller:
         self.movable = []     # pieces the player may choose from
         self.last_roll = None
         self.events = []      # messages produced by the last action
+        self.moves = []       # piece moves made by the last action (for animation)
 
     def new_game(self, mode, players, humans, names):
         if not MIN_PLAYERS <= players <= MAX_PLAYERS:
@@ -60,6 +61,7 @@ class Controller:
         self.seats = None
         self.phase = "idle"
         self.events = []
+        self.moves = []
         return self.snapshot()
 
     def _start(self):
@@ -69,18 +71,21 @@ class Controller:
         self.movable = []
         self.last_roll = None
         self.events = []
+        self.moves = []
         self._say(f"{self.state.active().name}'s turn.")
 
     # ---------- player actions ----------
 
     def roll(self):
         self.events = []
+        self.moves = []
         self._check(want_cpu=False, phase="roll")
         self._do_roll()
         return self.snapshot()
 
     def move(self, piece):
         self.events = []
+        self.moves = []
         self._check(want_cpu=False, phase="move")
         self._play_move(piece)
         return self.snapshot()
@@ -88,6 +93,7 @@ class Controller:
     def cpu_step(self):
         """One CPU action: either a roll or a move."""
         self.events = []
+        self.moves = []
         if self.state is None:
             raise GameError("No game in progress.")
         if self.state.finished:
@@ -136,7 +142,17 @@ class Controller:
     def _do_move(self, piece, roll):
         s = self.state
         name = s.active().name
+        step_before = s.active().pieces[piece]
         result = apply_move(s, piece, roll)
+        self.moves.append({
+            "player": s.current,
+            "piece": piece,
+            "roll": roll,
+            "from": step_before,
+            "to": s.active().pieces[piece],
+            "captured": [{"player": idx, "piece": j} for idx, j in result["captured"]],
+            "finished_piece": result["finished_piece"],
+        })
 
         for idx, _ in result["captured"]:
             self._say(f"{name} captured a piece of {s.players[idx].name}.")
@@ -208,6 +224,6 @@ class Controller:
             "movable": self.movable,
             "last_roll": self.last_roll,
             "events": self.events,
+            "moves": self.moves,
         })
         return data
-
