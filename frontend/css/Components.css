@@ -1,0 +1,365 @@
+/* Components.css: buttons, cards, dice, banner, player rows, log, dialog. */
+button {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 24px;
+    box-shadow: var(--shadow-m);
+}
+
+.card h2 {
+    margin-bottom: 18px;
+}
+
+.label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+/* Buttons */
+.btn {
+    font-weight: 700;
+    padding: 0.7rem 1.1rem;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--border);
+    background: var(--surface-strong);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.12s var(--ease), background 0.12s;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: transparent;
+    box-shadow: 0 4px 0 var(--accent-edge);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #ffe066;
+}
+
+.btn-big {
+    width: 100%;
+    font-size: 1.25rem;
+    padding: 0.95rem 1.2rem;
+}
+
+.btn-small {
+    font-size: 0.8rem;
+    padding: 0.5rem 0.3rem;
+}
+
+/* Segmented control */
+.segmented {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    justify-self: start;
+}
+
+.segmented button {
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    font-weight: 700;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.segmented button[aria-checked="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+/* Setup name rows */
+.names {
+    display: grid;
+    gap: 8px;
+}
+
+.seat {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 10px;
+    align-items: center;
+}
+
+.seat input {
+    font: inherit;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--text);
+}
+
+.seat input::placeholder {
+    color: var(--text-dim);
+}
+
+.seat .cpu-name {
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-s);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-dim);
+}
+
+.dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--cl), var(--c) 60%, var(--cd));
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+.error {
+    min-height: 1.3em;
+    margin: 0 0 10px;
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.bye {
+    margin-top: 18px;
+    color: var(--text-dim);
+}
+
+/* Turn banner */
+.banner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: var(--radius-m);
+    background: var(--surface-strong);
+    border-left: 8px solid var(--c);
+    box-shadow: 0 0 0 1px var(--border);
+}
+
+.banner-title {
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.banner-sub {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+}
+
+/* Dice */
+.dice {
+    flex: none;
+    width: 76px;
+    height: 76px;
+    padding: 11px;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.14), 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
+.dice.empty {
+    opacity: 0.55;
+}
+
+.pip {
+    place-self: center;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.pip.on {
+    background: #20233f;
+}
+
+/* Rolls tray */
+.tray {
+    display: grid;
+    gap: 6px;
+    min-height: 56px;
+    align-content: center;
+}
+
+.tray-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.tray-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.roll-chip {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 8px;
+    background: #fff;
+    color: #20233f;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.roll-chip.banked {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.notice {
+    min-height: 1.3em;
+    margin: 0;
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Players */
+.players {
+    display: grid;
+    gap: 8px;
+}
+
+.player {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    border: 2px solid transparent;
+}
+
+.player.active {
+    background: var(--surface-strong);
+    border-color: var(--c);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+.player-name {
+    font-weight: 700;
+}
+
+.badge {
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.player-sub {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+}
+
+.minis {
+    display: flex;
+    gap: 5px;
+}
+
+.mini {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid var(--c);
+}
+
+.mini.board {
+    background: linear-gradient(90deg, var(--c) 50%, transparent 50%);
+}
+
+.mini.home {
+    background: var(--c);
+}
+
+/* Log */
+.log {
+    list-style: none;
+    margin: 0;
+    padding: 10px 12px;
+    max-height: 150px;
+    overflow: auto;
+    border-radius: var(--radius-m);
+    background: rgba(0, 0, 0, 0.22);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    display: grid;
+    gap: 4px;
+}
+
+.log li:first-child {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Rules dialog */
+dialog {
+    max-width: 440px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: #1b1f4a;
+    color: var(--text);
+    box-shadow: var(--shadow-m);
+}
+
+dialog::backdrop {
+    background: rgba(5, 6, 20, 0.7);
+}
+
+dialog h3 {
+    margin-bottom: 12px;
+}
+
+dialog ul {
+    margin: 0 0 18px;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    line-height: 1.4;
+}
