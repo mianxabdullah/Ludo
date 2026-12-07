@@ -1,0 +1,69 @@
+/* Tokens.css: design tokens. Every colour, size and shadow used by the UI lives here. */
+:root {
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Player colours: base, dark edge, light highlight */
+    --red: #e63946;
+    --red-dark: #a4161a;
+    --red-light: #ff9aa0;
+    --green: #2fb344;
+    --green-dark: #1b7a2c;
+    --green-light: #9be8a9;
+    --yellow: #fcc419;
+    --yellow-dark: #c79100;
+    --yellow-light: #ffe9a0;
+    --blue: #339af0;
+    --blue-dark: #1864ab;
+    --blue-light: #b6dcff;
+
+    /* App surfaces */
+    --bg-1: #232857;
+    --bg-2: #0d0f2e;
+    --surface: rgba(255, 255, 255, 0.07);
+    --surface-strong: rgba(255, 255, 255, 0.13);
+    --border: rgba(255, 255, 255, 0.16);
+    --text: #f4f5ff;
+    --text-dim: #a9afd4;
+    --accent: #ffd43b;
+    --accent-edge: #b8941a;
+    --accent-ink: #2b2200;
+    --danger: #ff8787;
+
+    /* Board */
+    --board-bg: #fffaf0;
+    --board-line: #d9cfb8;
+    --board-ink: #3a3320;
+    --board-frame: #14173d;
+
+    /* Shape and motion */
+    --radius-s: 8px;
+    --radius-m: 14px;
+    --radius-l: 22px;
+    --shadow-m: 0 12px 32px rgba(0, 0, 0, 0.38);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Colour helper classes: an element with one of these gets --c, --cd, --cl */
+.red {
+    --c: var(--red);
+    --cd: var(--red-dark);
+    --cl: var(--red-light);
+}
+
+.green {
+    --c: var(--green);
+    --cd: var(--green-dark);
+    --cl: var(--green-light);
+}
+
+.yellow {
+    --c: var(--yellow);
+    --cd: var(--yellow-dark);
+    --cl: var(--yellow-light);
+}
+
+.blue {
+    --c: var(--blue);
+    --cd: var(--blue-dark);
+    --cl: var(--blue-light);
+}
