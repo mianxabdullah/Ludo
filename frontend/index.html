@@ -1,86 +1,122 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="classic">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d0f2e">
     <title>Ludo</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/Tokens.css">
+    <link rel="stylesheet" href="css/Layout.css">
+    <link rel="stylesheet" href="css/Board.css">
+    <link rel="stylesheet" href="css/Components.css">
 </head>
 
 <body>
     <noscript>JavaScript is required to play this game.</noscript>
 
-    <!-- Main menu -->
-    <section id="menu" class="screen">
-        <h1>Ludo</h1>
-        <button id="btnNew">New Game</button>
-        <button id="btnRulesMenu">Rules</button>
-        <button id="btnQuitMenu">Quit</button>
-        <p id="bye" hidden>Thanks for playing. You can close this tab.</p>
-    </section>
+    <main id="app">
+        <!-- Main menu -->
+        <section id="menu" class="screen screen-menu">
+            <div class="logo-tiles" aria-hidden="true">
+                <span class="red"></span><span class="green"></span>
+                <span class="blue"></span><span class="yellow"></span>
+            </div>
+            <h1 class="title">Ludo</h1>
+            <p class="tagline">Roll, race and capture. First to bring all four pieces home wins.</p>
+            <div class="stack">
+                <button id="btnNew" class="btn btn-primary btn-big">New Game</button>
+                <button id="btnRulesMenu" class="btn">Rules</button>
+                <button id="btnQuitMenu" class="btn">Quit</button>
+            </div>
+            <p id="bye" class="bye" hidden>Thanks for playing. You can close this tab.</p>
+        </section>
 
-    <!-- Setup -->
-    <section id="setup" class="screen" hidden>
-        <h2>New Game</h2>
-        <label>Mode
-            <select id="mode">
-                <option value="single">Single Player</option>
-                <option value="multi">Multiplayer</option>
-            </select>
-        </label>
-        <label>Players
-            <select id="players">
-                <option>2</option>
-                <option>3</option>
-                <option>4</option>
-            </select>
-        </label>
-        <label id="humansRow" hidden>Human players
-            <select id="humans"></select>
-        </label>
-        <div id="names"></div>
-        <p id="setupError" class="error"></p>
-        <button id="btnStart">Start Game</button>
-        <button id="btnBack">Back</button>
-    </section>
+        <!-- Setup -->
+        <section id="setup" class="screen" hidden>
+            <div class="card setup-card">
+                <h2>New Game</h2>
 
-    <!-- Game -->
-    <section id="game" class="screen" hidden>
-        <div class="layout">
-            <div id="board"></div>
-            <aside>
-                <h2 id="turn"></h2>
-                <div id="dice">-</div>
-                <button id="btnRoll">Roll</button>
-                <p id="notice" class="error"></p>
-                <div id="progress"></div>
-                <ul id="log"></ul>
-                <div class="controls">
-                    <button id="btnRestart">Restart</button>
-                    <button id="btnNewGame">New Game</button>
-                    <button id="btnQuit">Quit</button>
-                    <button id="btnRules">Rules</button>
+                <div class="field">
+                    <span class="label">Mode</span>
+                    <div id="modeSeg" class="segmented" role="radiogroup" aria-label="Mode">
+                        <button type="button" role="radio" data-value="single" aria-checked="true">Single
+                            Player</button>
+                        <button type="button" role="radio" data-value="multi" aria-checked="false">Multiplayer</button>
+                    </div>
                 </div>
-            </aside>
-        </div>
-    </section>
+
+                <div class="field">
+                    <span class="label">Players</span>
+                    <div id="playersSeg" class="segmented" role="radiogroup" aria-label="Number of players">
+                        <button type="button" role="radio" data-value="2" aria-checked="true">2</button>
+                        <button type="button" role="radio" data-value="3" aria-checked="false">3</button>
+                        <button type="button" role="radio" data-value="4" aria-checked="false">4</button>
+                    </div>
+                </div>
+
+                <div id="humansRow" class="field" hidden>
+                    <span class="label">Human players</span>
+                    <div id="humansSeg" class="segmented" role="radiogroup" aria-label="Number of human players"></div>
+                </div>
+
+                <div class="field">
+                    <span class="label">Seats</span>
+                    <div id="names" class="names"></div>
+                </div>
+
+                <p id="setupError" class="error" role="alert"></p>
+                <div class="row">
+                    <button id="btnBack" class="btn">Back</button>
+                    <button id="btnStart" class="btn btn-primary">Start Game</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Game -->
+        <section id="game" class="screen" hidden>
+            <div class="game-layout">
+                <div class="board-wrap">
+                    <div id="board" role="group" aria-label="Ludo board"></div>
+                </div>
+                <aside class="panel">
+                    <div id="banner" class="banner"></div>
+                    <div class="dice-row">
+                        <div id="dice" class="dice empty" role="img" aria-label="Dice"></div>
+                        <div id="tray" class="tray"></div>
+                    </div>
+                    <button id="btnRoll" class="btn btn-primary btn-big">Roll</button>
+                    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+                    <div id="progress" class="players"></div>
+                    <ul id="log" class="log" aria-label="Game log"></ul>
+                    <div class="controls">
+                        <button id="btnRestart" class="btn btn-small">Restart</button>
+                        <button id="btnNewGame" class="btn btn-small">New Game</button>
+                        <button id="btnQuit" class="btn btn-small">Quit</button>
+                        <button id="btnRules" class="btn btn-small">Rules</button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
 
     <!-- Rules -->
     <dialog id="rules">
         <h3>Rules</h3>
         <ul>
-            <li>Roll the dice. A six lets a piece leave the start.</li>
-            <li>Pieces move clockwise. You need the exact number to finish.</li>
-            <li>Landing on an opponent captures it (not on safe squares).</li>
-            <li>A six, a capture or a finished piece gives another roll.</li>
+            <li>Roll the dice on your turn. A six lets a piece leave the yard.</li>
+            <li>Pieces move clockwise. You need the exact number to reach the centre.</li>
+            <li>A six is banked and you roll again. Moves are played after the sequence ends.</li>
             <li>Every three sixes in a row are cancelled.</li>
-            <li>First player with all 4 pieces home wins.</li>
+            <li>Landing on an opponent captures it, except on star squares.</li>
+            <li>A six, a capture or a piece reaching the centre gives another roll.</li>
+            <li>If only one move is possible it is played for you.</li>
+            <li>The first player with all 4 pieces in the centre wins.</li>
         </ul>
-        <button id="btnCloseRules">Close</button>
+        <button id="btnCloseRules" class="btn btn-primary">Close</button>
     </dialog>
 
-    <script src="app.js"></script>
+    <script type="module" src="js/Main.js"></script>
 </body>
 
 </html>
