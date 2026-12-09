@@ -52,10 +52,10 @@ export const HOME = {
 
 // Where a finished piece rests, next to the centre of its own side.
 export const FINISH = {
-    red: [6.5, 7],
-    green: [7, 6.5],
-    yellow: [7.5, 7],
-    blue: [7, 7.5],
+    red: [6.2, 7],
+    green: [7, 6.2],
+    yellow: [7.8, 7],
+    blue: [7, 7.8],
 };
 
 // Yard corners and the four slots of each yard.
