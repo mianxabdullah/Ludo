@@ -2,7 +2,6 @@
 # FastAPI routes. Only passes requests to the controller.
 # Run (inside backend/): uvicorn main:app --reload
 
-import mimetypes
 from pathlib import Path
 from typing import List, Literal
 
@@ -13,9 +12,24 @@ from pydantic import BaseModel
 
 from controller import Controller, GameError
 
-# Windows can map .js to text/plain, which blocks ES modules in the browser.
-mimetypes.add_type("application/javascript", ".js")
-mimetypes.add_type("text/css", ".css")
+# Windows can map .js to text/plain through its registry, and browsers refuse to run
+# ES modules served that way. These types are set explicitly so the result never
+# depends on the machine.
+FRONTEND_TYPES = {
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".html": "text/html",
+    ".svg": "image/svg+xml",
+}
+
+
+class FrontendFiles(StaticFiles):
+    def file_response(self, full_path, *args, **kwargs):
+        response = super().file_response(full_path, *args, **kwargs)
+        media_type = FRONTEND_TYPES.get(Path(str(full_path)).suffix.lower())
+        if media_type:
+            response.headers["content-type"] = media_type + "; charset=utf-8"
+        return response
 
 app = FastAPI(title="Ludo")
 app.add_middleware(
@@ -84,4 +98,4 @@ def cpu_step():
 # Serve the frontend (step 7). Must stay last.
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND.exists():
-    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
+    app.mount("/", FrontendFiles(directory=FRONTEND, html=True), name="frontend")
