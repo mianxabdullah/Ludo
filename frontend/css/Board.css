@@ -9,6 +9,10 @@
     user-select: none;
 }
 
+#board.turn {
+    box-shadow: var(--shadow-m), 0 0 0 3px var(--c);
+}
+
 .board-svg {
     display: block;
     width: 100%;
@@ -40,6 +44,38 @@
 
 .slot-dimple {
     fill: rgba(0, 0, 0, 0.1);
+}
+
+/* Active yard glow */
+.yard-group .yard-outer,
+.yard-group .yard-inner {
+    transition: filter 0.3s, stroke 0.3s;
+}
+
+.yard-group.active .yard-outer {
+    filter: brightness(1.12);
+}
+
+.yard-group.active .yard-inner {
+    stroke: var(--c);
+    stroke-width: 1.6;
+    animation: yard-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes yard-pulse {
+    from {
+        stroke-opacity: 0.35;
+    }
+
+    to {
+        stroke-opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yard-group.active .yard-inner {
+        animation: none;
+    }
 }
 
 /* Track and home columns */
