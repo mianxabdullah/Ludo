@@ -2,7 +2,10 @@
 // These mirror backend/config.py. The UI uses them only to draw, never to decide rules.
 
 export const API = "/api";
-export const CPU_DELAY_MS = 600;
+// Pacing in milliseconds.
+export const ROLL_MS = 800;            // dice tumble before the result is shown
+export const CPU_ROLL_DELAY_MS = 550;  // pause before the computer rolls
+export const CPU_MOVE_DELAY_MS = 900;  // pause while the computer "thinks" about a move
 
 export const TRACK_SQUARES = 52;
 export const START = { red: 0, green: 13, yellow: 26, blue: 39 };
