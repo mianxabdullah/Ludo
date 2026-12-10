@@ -74,16 +74,17 @@ export function initBoard(board) {
 
     svg("rect", { x: 0, y: 0, width: 150, height: 150, class: "board-bg" }, root);
 
-    // Yards: coloured corner, white inner plate and four slots.
+    // Yards: coloured corner, white inner plate and four slots, grouped so the active one can glow.
     for (const colour of COLOURS) {
         const [yc, yr] = YARD[colour];
-        svg("rect", { x: yc * CELL, y: yr * CELL, width: 6 * CELL, height: 6 * CELL, class: "yard-outer " + colour }, root);
-        svg("rect", { x: (yc + 1) * CELL, y: (yr + 1) * CELL, width: 4 * CELL, height: 4 * CELL, rx: 5, class: "yard-inner" }, root);
+        const group = svg("g", { class: "yard-group " + colour, "data-colour": colour }, root);
+        svg("rect", { x: yc * CELL, y: yr * CELL, width: 6 * CELL, height: 6 * CELL, class: "yard-outer " + colour }, group);
+        svg("rect", { x: (yc + 1) * CELL, y: (yr + 1) * CELL, width: 4 * CELL, height: 4 * CELL, rx: 5, class: "yard-inner" }, group);
         SLOTS[colour].forEach(([c, r]) => {
             const cx = (c + 0.5) * CELL;
             const cy = (r + 0.5) * CELL;
-            svg("circle", { cx, cy, r: 4.1, class: "slot-ring " + colour }, root);
-            svg("circle", { cx, cy, r: 2.4, class: "slot-dimple" }, root);
+            svg("circle", { cx, cy, r: 4.1, class: "slot-ring " + colour }, group);
+            svg("circle", { cx, cy, r: 2.4, class: "slot-dimple" }, group);
         });
     }
 
@@ -116,6 +117,11 @@ export function initBoard(board) {
     tri("red", "60,90 60,60 75,75");
 
     svg("g", { id: "pieces" }, root);
+}
+
+// Makes the yard of the given colour glow. Pass null to clear every glow.
+export function setActiveYard(board, colour) {
+    board.querySelectorAll(".yard-group").forEach((g) => g.classList.toggle("active", g.dataset.colour === colour));
 }
 
 // [column, row] of a piece. Values can be fractional for the centre.
