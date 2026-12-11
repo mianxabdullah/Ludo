@@ -4,6 +4,7 @@ import * as api from "./Api.js";
 import { getState, setState, subscribe } from "./Store.js";
 import { initBoard } from "./Board.js";
 import { drawPieces } from "./Pieces.js";
+import { playMoves } from "./Anim.js";
 import { $, esc, showScreen, flash, pushLog, clearLog, renderPanel } from "./Ui.js";
 import { initDice, startRoll, settleRoll, cancelRoll } from "./Dice.js";
 import { ROLL_MS, CPU_ROLL_DELAY_MS, CPU_MOVE_DELAY_MS, SEAT_COLOURS } from "./Constants.js";
@@ -13,14 +14,19 @@ let busy = false;
 
 // ---------- state changes ----------
 
-subscribe((s) => {
+subscribe(async (s, diff, prev) => {
     clearTimeout(cpuTimer);
     if (!s.in_game) {
         showScreen("menu");
         return;
     }
+    if (!prev) showScreen("game");
+
+    // Replay the moves of this action before the panel reveals the new turn.
+    const sameGame = prev && prev.in_game && prev.players.length === s.players.length;
+    if (sameGame && s.moves && s.moves.length) await playMoves($("pieces"), s, s.moves);
+
     pushLog(s.events);
-    showScreen("game");
     renderPanel(s);
     drawPieces($("pieces"), s, onPiece);
     scheduleCpu(s);
@@ -28,7 +34,7 @@ subscribe((s) => {
 
 function scheduleCpu(s) {
     clearTimeout(cpuTimer);
-    if (s && s.in_game && !s.finished && s.players[s.current].is_cpu) {
+    if (s && s.in_game && !s.finished && s.players[s.current].is_cpu && !$("game").hidden) {
         cpuTimer = setTimeout(cpuStep, s.phase === "roll" ? CPU_ROLL_DELAY_MS : CPU_MOVE_DELAY_MS);
     }
 }
@@ -38,7 +44,7 @@ async function act(fn, { reset = false, onError = flash } = {}) {
     if (busy) return;
     busy = true;
     try {
-        setState(await fn(), { reset });
+        await setState(await fn(), { reset });
     } catch (e) {
         onError(e.message);
     } finally {
@@ -57,7 +63,7 @@ async function rollAction(fetcher) {
     try {
         const [next] = await Promise.all([fetcher(), sleep(ROLL_MS)]);
         await settleRoll(dice, next.last_roll);
-        setState(next);
+        await setState(next);
     } catch (e) {
         const s = getState();
         cancelRoll(dice, s && s.last_roll);
