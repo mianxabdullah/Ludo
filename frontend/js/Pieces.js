@@ -1,5 +1,5 @@
 // Pieces.js: draws the pawns on the SVG board.
-// Pawn elements are created once and moved afterwards, so clicks and focus survive re-renders.
+// Pawn elements are created once and moved afterwards, so clicks, focus and animations survive re-renders.
 
 import { position } from "./Board.js";
 import { STEP_FINAL } from "./Constants.js";
@@ -12,11 +12,13 @@ const PAWN = `
   <g class="p-scale">
     <circle class="halo" r="6.4"></circle>
     <ellipse class="p-shadow" cx="0" cy="4.4" rx="4" ry="1.3"></ellipse>
-    <g class="p-bob">
-      <path class="p-body" d="M -3.7 3.8 Q -3.7 1.8 -1.8 0.4 L -1.3 -1.2 L 1.3 -1.2 L 1.8 0.4 Q 3.7 1.8 3.7 3.8 Z"></path>
-      <ellipse class="p-collar" cx="0" cy="-0.9" rx="2.5" ry="0.9"></ellipse>
-      <circle class="p-head" cx="0" cy="-2.9" r="2.6"></circle>
-      <ellipse class="p-shine" cx="-0.9" cy="-3.8" rx="0.9" ry="0.6"></ellipse>
+    <g class="p-lift">
+      <g class="p-bob">
+        <path class="p-body" d="M -3.7 3.8 Q -3.7 1.8 -1.8 0.4 L -1.3 -1.2 L 1.3 -1.2 L 1.8 0.4 Q 3.7 1.8 3.7 3.8 Z"></path>
+        <ellipse class="p-collar" cx="0" cy="-0.9" rx="2.5" ry="0.9"></ellipse>
+        <circle class="p-head" cx="0" cy="-2.9" r="2.6"></circle>
+        <ellipse class="p-shine" cx="-0.9" cy="-3.8" rx="0.9" ry="0.6"></ellipse>
+      </g>
     </g>
   </g>`;
 
@@ -50,20 +52,64 @@ function finishLayout(n, colour) {
     return { scale: 0.55, points };
 }
 
+const registry = new WeakMap();
+
+// ---------- helpers used by Anim.js ----------
+
+export function pawnAt(layer, playerIndex, pieceIndex) {
+    const pawns = registry.get(layer);
+    return pawns ? pawns.get(playerIndex + "-" + pieceIndex) : undefined;
+}
+
+// Centre of a square in board units, for a given colour, step and piece.
+export function pawnPoint(colour, step, pieceIndex) {
+    const [c, r] = position(colour, step, pieceIndex);
+    return [(c + 0.5) * CELL, (r + 0.5) * CELL];
+}
+
+export function clearGhost(layer) {
+    const ghosts = layer.parentNode && layer.parentNode.querySelector("#ghosts");
+    if (ghosts) ghosts.innerHTML = "";
+}
+
+// ---------- landing preview (display only: where the pawn will stand after this roll) ----------
+
+function showGhost(g) {
+    const layer = g.parentNode;
+    if (!layer || !g._ghost) return;
+    clearGhost(layer);
+    const ghosts = layer.parentNode.querySelector("#ghosts");
+    const { colour, target, piece } = g._ghost;
+    const [x, y] = pawnPoint(colour, target, piece);
+    const ring = document.createElementNS(NS, "circle");
+    ring.setAttribute("class", "ghost " + colour);
+    ring.setAttribute("cx", x);
+    ring.setAttribute("cy", y);
+    ring.setAttribute("r", 4.6);
+    ghosts.appendChild(ring);
+}
+
+function hideGhost(g) {
+    if (g.parentNode) clearGhost(g.parentNode);
+}
+
 function createPawn() {
     const g = document.createElementNS(NS, "g");
     g.innerHTML = PAWN;
-    g.addEventListener("click", () => g._pick && g._pick(+g.dataset.player, +g.dataset.piece));
+    const pick = () => g._pick && g._pick(+g.dataset.player, +g.dataset.piece);
+    g.addEventListener("click", pick);
     g.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            if (g._pick) g._pick(+g.dataset.player, +g.dataset.piece);
+            pick();
         }
     });
+    g.addEventListener("pointerenter", () => showGhost(g));
+    g.addEventListener("pointerleave", () => hideGhost(g));
+    g.addEventListener("focus", () => showGhost(g));
+    g.addEventListener("blur", () => hideGhost(g));
     return g;
 }
-
-const registry = new WeakMap();
 
 export function drawPieces(layer, s, onPick) {
     let pawns = registry.get(layer);
@@ -71,6 +117,7 @@ export function drawPieces(layer, s, onPick) {
         pawns = new Map();
         registry.set(layer, pawns);
     }
+    clearGhost(layer);
 
     // Group pieces by square so pieces that share one can be spread apart.
     const groups = new Map();
@@ -112,14 +159,21 @@ export function drawPieces(layer, s, onPick) {
             pawns.set(key, g);
         }
         g._pick = onPick;
+        g._x = item.x;
+        g._y = item.y;
         g.dataset.player = item.pi;
         g.dataset.piece = item.i;
         g.setAttribute("class", "piece " + item.colour + (item.canMove ? " movable" : ""));
-        g.setAttribute("transform", `translate(${item.x.toFixed(2)} ${item.y.toFixed(2)})`);
-        g.querySelector(".p-scale").setAttribute("transform", `scale(${item.scale})`);
+        g.style.transform = `translate(${item.x.toFixed(2)}px, ${item.y.toFixed(2)}px)`;
+        g.querySelector(".p-scale").style.transform = `scale(${item.scale})`;
         g.setAttribute("role", item.canMove ? "button" : "img");
         if (item.canMove) g.setAttribute("tabindex", "0");
         else g.removeAttribute("tabindex");
+
+        // Landing preview: from the yard a piece goes to its start square, otherwise it moves by the roll.
+        const roll = Number.isInteger(s.dice_value) ? s.dice_value : null;
+        g._ghost = item.canMove && roll ? { colour: item.colour, piece: item.i, target: item.step === -1 ? 0 : item.step + roll } : null;
+
         g.setAttribute(
             "aria-label",
             `${s.players[item.pi].name}, ${item.colour} piece ${item.i + 1}${item.canMove ? ", can move" : ""}`
