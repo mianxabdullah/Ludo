@@ -4,8 +4,8 @@
 export const API = "/api";
 // Pacing in milliseconds.
 export const ROLL_MS = 800;            // dice tumble before the result is shown
-export const CPU_ROLL_DELAY_MS = 550;  // pause before the computer rolls
-export const CPU_MOVE_DELAY_MS = 900;  // pause while the computer "thinks" about a move
+export const CPU_ROLL_DELAY_MS = 450;  // pause before the computer rolls
+export const CPU_MOVE_DELAY_MS = 700;  // pause while the computer "thinks" about a move
 
 export const TRACK_SQUARES = 52;
 export const START = { red: 0, green: 13, yellow: 26, blue: 39 };
