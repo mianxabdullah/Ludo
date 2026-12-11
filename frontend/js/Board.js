@@ -116,7 +116,9 @@ export function initBoard(board) {
     tri("blue", "90,90 60,90 75,75");
     tri("red", "60,90 60,60 75,75");
 
+    svg("g", { id: "ghosts" }, root);
     svg("g", { id: "pieces" }, root);
+    svg("g", { id: "fx" }, root);
 }
 
 // Makes the yard of the given colour glow. Pass null to clear every glow.
