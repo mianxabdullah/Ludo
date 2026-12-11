@@ -13,11 +13,13 @@ export function subscribe(fn) {
 }
 
 // Set reset to true after New Game, Restart or Quit so the diff does not report fake captures.
+// Returns a promise that resolves when every listener (including animations) has finished.
 export function setState(next, { reset = false } = {}) {
     previous = reset ? null : state;
+    const before = previous;
     state = next;
-    const diff = diffStates(previous, next);
-    listeners.forEach((fn) => fn(next, diff));
+    const diff = diffStates(before, next);
+    return Promise.all([...listeners].map(async (fn) => fn(next, diff, before)));
 }
 
 // Piece changes between two snapshots. kind is one of: move, enter, finish, captured.
