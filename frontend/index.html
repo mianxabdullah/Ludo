@@ -8,6 +8,10 @@
     <title>Ludo</title>
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='1' width='8' height='8' rx='2' fill='%23e63946'/%3E%3Crect x='11' y='1' width='8' height='8' rx='2' fill='%232fb344'/%3E%3Crect x='1' y='11' width='8' height='8' rx='2' fill='%23339af0'/%3E%3Crect x='11' y='11' width='8' height='8' rx='2' fill='%23fcc419'/%3E%3C/svg%3E">
+    <script>
+        // Apply the saved theme before the page paints, so there is no flash of the wrong one.
+        try { var t = localStorage.getItem("ludo.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
+    </script>
     <link rel="stylesheet" href="css/Tokens.css">
     <link rel="stylesheet" href="css/Layout.css">
     <link rel="stylesheet" href="css/Board.css">
@@ -16,6 +20,12 @@
 
 <body>
     <noscript>JavaScript is required to play this game.</noscript>
+
+    <div class="toolbar">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Mute sound"
+            aria-pressed="false">&#128266;</button>
+        <button id="btnTheme" class="icon-btn" type="button" aria-label="Switch to night theme">&#127769;</button>
+    </div>
 
     <main id="app">
         <!-- Main menu -->
@@ -80,11 +90,12 @@
             <div class="game-layout">
                 <div class="board-wrap">
                     <div id="board" role="group" aria-label="Ludo board"></div>
+                    <div id="toasts" class="toasts" aria-live="polite"></div>
                 </div>
                 <aside class="panel">
                     <div id="banner" class="banner"></div>
                     <div class="dice-row">
-                        <div id="dice" class="dice empty" role="img" aria-label="Dice"></div>
+                        <div id="dice" class="dice" role="img" aria-label="Dice"></div>
                         <div id="tray" class="tray"></div>
                     </div>
                     <button id="btnRoll" class="btn btn-primary btn-big">Roll</button>
@@ -103,20 +114,52 @@
     </main>
 
     <!-- Rules -->
-    <dialog id="rules">
-        <h3>Rules</h3>
-        <ul>
-            <li>Roll the dice on your turn. A six lets a piece leave the yard.</li>
-            <li>Pieces move clockwise. You need the exact number to reach the centre.</li>
-            <li>A six is banked and you roll again. Moves are played after the sequence ends.</li>
-            <li>Every three sixes in a row are cancelled.</li>
-            <li>Landing on an opponent captures it, except on star squares.</li>
-            <li>A six, a capture or a piece reaching the centre gives another roll.</li>
-            <li>If only one move is possible it is played for you.</li>
-            <li>The first player with all 4 pieces in the centre wins.</li>
-        </ul>
-        <button id="btnCloseRules" class="btn btn-primary">Close</button>
+    <dialog id="rules" class="modal">
+        <h3>How to play</h3>
+        <ol class="rules-list">
+            <li><strong>Roll</strong><span>Roll the dice on your turn and pick a highlighted piece to move.</span></li>
+            <li><strong>Leave the yard</strong><span>A six lets a piece leave the yard and enter its start
+                    square.</span></li>
+            <li><strong>Race</strong><span>Pieces move clockwise. You need the exact number to reach the centre.</span>
+            </li>
+            <li><strong>Sixes are banked</strong><span>After a six you roll again. All moves are played when the
+                    sequence ends. Three sixes in a row are cancelled.</span></li>
+            <li><strong>Capture</strong><span>Landing on an opponent sends it back to its yard, except on star
+                    squares.</span></li>
+            <li><strong>Bonus roll</strong><span>A capture or a piece reaching the centre gives you another roll.</span>
+            </li>
+            <li><strong>Auto move</strong><span>If only one move is possible it is played for you.</span></li>
+            <li><strong>Win</strong><span>The first player with all four pieces in the centre wins.</span></li>
+        </ol>
+        <button id="btnCloseRules" class="btn btn-primary">Got it</button>
     </dialog>
+
+    <!-- Confirm -->
+    <dialog id="confirm" class="modal modal-small">
+        <h3 id="confirmTitle"></h3>
+        <p id="confirmText" class="modal-text"></p>
+        <div class="row">
+            <button id="confirmNo" class="btn" type="button">Cancel</button>
+            <button id="confirmYes" class="btn btn-primary" type="button">Confirm</button>
+        </div>
+    </dialog>
+
+    <!-- Win overlay -->
+    <div id="win" class="overlay" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+        <canvas id="confetti" aria-hidden="true"></canvas>
+        <div class="win-card">
+            <div class="crown" aria-hidden="true">&#128081;</div>
+            <h2 id="winTitle"></h2>
+            <p id="winSub" class="win-sub"></p>
+            <ol id="standings" class="standings"></ol>
+            <div class="win-actions">
+                <button id="winAgain" class="btn btn-primary" type="button">Play Again</button>
+                <button id="winNew" class="btn" type="button">New Game</button>
+                <button id="winView" class="btn" type="button">View Board</button>
+                <button id="winMenu" class="btn" type="button">Quit</button>
+            </div>
+        </div>
+    </div>
 
     <script type="module" src="js/Main.js"></script>
 </body>
