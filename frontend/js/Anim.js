@@ -2,6 +2,7 @@
 // Each move comes from the backend's "moves" list: { player, piece, roll, from, to, captured, finished_piece }.
 
 import { pawnAt, pawnPoint, clearGhost } from "./Pieces.js";
+import { sfx } from "./Sound.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const MOVE_GAP_MS = 140;
@@ -97,6 +98,7 @@ async function walk(layer, g, colour, move) {
         const [x, y] = pawnPoint(colour, steps[k], move.piece);
         const leavingYard = move.from === -1 && k === 0;
         const ms = leavingYard ? 360 : Math.max(90, Math.min(170, 900 / steps.length));
+        sfx.hop(k);
         await hop(g, x, y, ms, leavingYard ? 9 : 5);
     }
 }
@@ -111,6 +113,7 @@ async function sendHome(layer, s, captured) {
     const fromY = g._y;
 
     ring(layer, fromX, fromY, "hit");
+    sfx.capture();
     raise(layer, g);
     g._x = x;
     g._y = y;
@@ -130,6 +133,7 @@ async function sendHome(layer, s, captured) {
 async function celebrate(layer, g, colour) {
     ring(layer, g._x, g._y, colour);
     sparks(layer, g._x, g._y, colour);
+    sfx.finish();
     if (reduced()) return;
     await done([
         g.querySelector(".p-lift").animate(
