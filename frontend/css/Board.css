@@ -129,6 +129,8 @@
 
 .p-shadow {
     fill: rgba(0, 0, 0, 0.3);
+    transform-box: fill-box;
+    transform-origin: center;
 }
 
 .p-body,
@@ -225,4 +227,33 @@
     .piece.movable .p-bob {
         animation: none;
     }
+}
+
+/* Landing preview, capture ring and finish sparks */
+#ghosts,
+#fx {
+    pointer-events: none;
+}
+
+.ghost {
+    fill: color-mix(in srgb, var(--c) 28%, transparent);
+    stroke: var(--c);
+    stroke-width: 1;
+    stroke-dasharray: 2 1.6;
+}
+
+.burst {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 1.4;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.burst.hit {
+    stroke: #fff;
+}
+
+.spark {
+    fill: var(--c);
 }
