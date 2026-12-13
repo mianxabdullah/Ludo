@@ -5,10 +5,11 @@ import { getState, setState, subscribe } from "./Store.js";
 import { initBoard } from "./Board.js";
 import { drawPieces } from "./Pieces.js";
 import { playMoves } from "./Anim.js";
-import { $, esc, showScreen, flash, pushLog, clearLog, renderPanel } from "./Ui.js";
+import { $, esc, showScreen, flash, pushLog, clearLog, renderPanel, hintText, turnText } from "./Ui.js";
 import { initDice, startRoll, settleRoll, cancelRoll } from "./Dice.js";
 import { sfx, isMuted, setMuted } from "./Sound.js";
-import { initTheme, toggleTheme, getTheme } from "./Theme.js";
+import { initTheme, toggleTheme, getTheme, initCb, toggleCb, getCb } from "./Theme.js";
+import { ICONS } from "./Icons.js";
 import { askConfirm } from "./Modal.js";
 import { toast, clearToasts } from "./Toast.js";
 import { showWin, hideWin, resetWin } from "./Win.js";
@@ -42,6 +43,8 @@ subscribe(async (s, diff, prev) => {
     renderPanel(s);
     drawPieces($("pieces"), s, onPiece);
     if (sameGame) announce(s);
+    speak(s);
+    focusMovable(s);
 
     if (s.finished) {
         // The overlay only appears when the game has just ended, not when a finished game is reloaded.
@@ -64,6 +67,20 @@ function announce(s) {
     (s.moves || [])
         .filter((m) => m.finished_piece)
         .forEach((m) => toast(`${s.players[m.player].name} brought a piece home!`, "home"));
+}
+
+// Reads the new events and what to do next to screen reader users.
+function speak(s) {
+    const events = (s.events || []).join(" ");
+    $("srLive").textContent = events ? `${events} ${hintText(s)}.` : turnText(s);
+}
+
+// After a roll, keyboard users land on the first piece that can move.
+function focusMovable(s) {
+    if (s.finished || s.phase !== "move" || s.players[s.current].is_cpu) return;
+    if (document.querySelector("dialog[open]") || !$("win").hidden) return;
+    const pawn = $("pieces").querySelector(".piece.movable");
+    if (pawn) pawn.focus({ preventScroll: true });
 }
 
 function scheduleCpu(s) {
@@ -250,23 +267,57 @@ function onBack() {
 
 function renderToolbar() {
     const muted = isMuted();
-    $("btnSound").innerHTML = muted ? "&#128263;" : "&#128266;";
+    $("btnSound").innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
     $("btnSound").setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
     $("btnSound").setAttribute("aria-pressed", String(muted));
 
     const night = getTheme() === "night";
-    $("btnTheme").innerHTML = night ? "&#9728;&#65039;" : "&#127769;";
+    $("btnTheme").innerHTML = night ? ICONS.sun : ICONS.moon;
     $("btnTheme").setAttribute("aria-label", night ? "Switch to classic theme" : "Switch to night theme");
+
+    $("btnCb").innerHTML = ICONS.eye;
+    $("btnCb").setAttribute("aria-label", "Show shapes and numbers on pieces");
+    $("btnCb").setAttribute("aria-pressed", String(getCb()));
 }
 
 $("btnSound").onclick = () => {
     setMuted(!isMuted());
     renderToolbar();
 };
+$("btnCb").onclick = () => {
+    toggleCb();
+    renderToolbar();
+};
 $("btnTheme").onclick = () => {
     toggleTheme();
     renderToolbar();
 };
+
+// ---------- keyboard ----------
+
+// Space or R rolls. The keys 1 to 4 move that piece when it can move.
+document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (e.target.closest("input, textarea, select")) return;
+    if (document.querySelector("dialog[open]") || !$("win").hidden || $("game").hidden) return;
+
+    const s = getState();
+    if (!s || !s.in_game || s.finished || busy || s.players[s.current].is_cpu) return;
+
+    const onControl = e.target.closest("button, a, [role='button']");
+    if (e.key.toLowerCase() === "r" || (e.key === " " && !onControl)) {
+        if (s.phase === "roll") {
+            e.preventDefault();
+            onRoll();
+        }
+    } else if (/^[1-4]$/.test(e.key) && s.phase === "move") {
+        const piece = Number(e.key) - 1;
+        if ((s.movable || []).includes(piece)) {
+            e.preventDefault();
+            onPiece(s.current, piece);
+        }
+    }
+});
 
 // ---------- wiring ----------
 
@@ -304,6 +355,7 @@ $("win").addEventListener("keydown", (e) => {
 });
 
 initTheme();
+initCb();
 renderToolbar();
 initBoard($("board"));
 initDice($("dice"));
