@@ -34,6 +34,8 @@
     --board-line: #d9cfb8;
     --board-ink: #3a3320;
     --board-frame: #14173d;
+    --cell-bg: #ffffff;
+    --modal-bg: #1b1f4a;
 
     /* Shape and motion */
     --radius-s: 8px;
@@ -66,4 +68,33 @@
     --c: var(--blue);
     --cd: var(--blue-dark);
     --cl: var(--blue-light);
+}
+
+/* Night theme: dark board and slightly brighter player colours */
+[data-theme="night"] {
+    --red: #ff5d73;
+    --red-dark: #b02a40;
+    --red-light: #ffa3af;
+    --green: #2fd27a;
+    --green-dark: #17884d;
+    --green-light: #8ff0b8;
+    --yellow: #ffcf33;
+    --yellow-dark: #c79600;
+    --yellow-light: #ffe699;
+    --blue: #4aa8ff;
+    --blue-dark: #1d6ab8;
+    --blue-light: #a9d4ff;
+
+    --bg-1: #14173a;
+    --bg-2: #03040c;
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-strong: rgba(255, 255, 255, 0.1);
+    --border: rgba(255, 255, 255, 0.12);
+
+    --board-bg: #181c40;
+    --cell-bg: #232859;
+    --board-line: #3b4190;
+    --board-ink: #d7dbff;
+    --board-frame: #02030a;
+    --modal-bg: #0d1030;
 }
