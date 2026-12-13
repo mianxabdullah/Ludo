@@ -7,20 +7,32 @@ import { drawPieces } from "./Pieces.js";
 import { playMoves } from "./Anim.js";
 import { $, esc, showScreen, flash, pushLog, clearLog, renderPanel } from "./Ui.js";
 import { initDice, startRoll, settleRoll, cancelRoll } from "./Dice.js";
+import { sfx, isMuted, setMuted } from "./Sound.js";
+import { initTheme, toggleTheme, getTheme } from "./Theme.js";
+import { askConfirm } from "./Modal.js";
+import { toast, clearToasts } from "./Toast.js";
+import { showWin, hideWin, resetWin } from "./Win.js";
 import { ROLL_MS, CPU_ROLL_DELAY_MS, CPU_MOVE_DELAY_MS, SEAT_COLOURS } from "./Constants.js";
 
 let cpuTimer = null;
 let busy = false;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // ---------- state changes ----------
 
 subscribe(async (s, diff, prev) => {
     clearTimeout(cpuTimer);
     if (!s.in_game) {
+        resetWin();
+        clearToasts();
         showScreen("menu");
         return;
     }
-    if (!prev) showScreen("game");
+    if (!prev) {
+        showScreen("game");
+        clearToasts();
+    }
 
     // Replay the moves of this action before the panel reveals the new turn.
     const sameGame = prev && prev.in_game && prev.players.length === s.players.length;
@@ -29,8 +41,30 @@ subscribe(async (s, diff, prev) => {
     pushLog(s.events);
     renderPanel(s);
     drawPieces($("pieces"), s, onPiece);
+    if (sameGame) announce(s);
+
+    if (s.finished) {
+        // The overlay only appears when the game has just ended, not when a finished game is reloaded.
+        if (sameGame && !prev.finished) setTimeout(() => getState() === s && showWin(s), 700);
+    } else {
+        resetWin();
+    }
     scheduleCpu(s);
 });
+
+// Turns the notable events of an action into short toasts over the board.
+function announce(s) {
+    (s.events || []).forEach((text) => {
+        if (/captured/i.test(text)) toast(text, "capture");
+        else if (/rolled a 6/i.test(text)) toast(text, "six");
+        else if (/three sixes/i.test(text)) toast(text, "warn");
+        else if (/no possible move/i.test(text)) toast(text, "info");
+        else if (/rolls again/i.test(text)) toast(text, "six");
+    });
+    (s.moves || [])
+        .filter((m) => m.finished_piece)
+        .forEach((m) => toast(`${s.players[m.player].name} brought a piece home!`, "home"));
+}
 
 function scheduleCpu(s) {
     clearTimeout(cpuTimer);
@@ -60,8 +94,10 @@ async function rollAction(fetcher) {
     $("btnRoll").disabled = true;
     $("btnRoll").textContent = "Rolling...";
     startRoll(dice);
+    sfx.roll();
     try {
         const [next] = await Promise.all([fetcher(), sleep(ROLL_MS)]);
+        setTimeout(sfx.land, 300);
         await settleRoll(dice, next.last_roll);
         await setState(next);
     } catch (e) {
@@ -73,8 +109,6 @@ async function rollAction(fetcher) {
         busy = false;
     }
 }
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function cpuStep() {
     if (busy) {
@@ -99,26 +133,31 @@ function onPiece(playerIndex, pieceIndex) {
     act(() => api.move(pieceIndex));
 }
 
-function sure() {
+// A finished game needs no confirmation.
+async function sure(options) {
     const s = getState();
-    return (s && s.finished) || confirm("Are you sure?");
+    if (s && s.finished) return true;
+    return askConfirm(options);
 }
 
-function onRestart() {
-    if (!sure()) return;
+async function onRestart() {
+    if (!(await sure({ title: "Restart game?", text: "All pieces go back to the yard. The players stay the same.", ok: "Restart" }))) return;
     clearLog();
+    hideWin();
     act(api.restart, { reset: true });
 }
 
-function onQuit() {
-    if (!sure()) return;
+async function onQuit() {
+    if (!(await sure({ title: "Quit game?", text: "The current game will be lost.", ok: "Quit", danger: true }))) return;
     clearLog();
+    hideWin();
     act(api.quit, { reset: true });
 }
 
-function onNewGame() {
-    if (!sure()) return;
+async function onNewGame() {
+    if (!(await sure({ title: "Start a new game?", text: "You can change the players first. The current game is lost once you press Start.", ok: "Continue" }))) return;
     clearTimeout(cpuTimer);
+    hideWin();
     openSetup();
 }
 
@@ -207,6 +246,28 @@ function onBack() {
     }
 }
 
+// ---------- toolbar ----------
+
+function renderToolbar() {
+    const muted = isMuted();
+    $("btnSound").innerHTML = muted ? "&#128263;" : "&#128266;";
+    $("btnSound").setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
+    $("btnSound").setAttribute("aria-pressed", String(muted));
+
+    const night = getTheme() === "night";
+    $("btnTheme").innerHTML = night ? "&#9728;&#65039;" : "&#127769;";
+    $("btnTheme").setAttribute("aria-label", night ? "Switch to classic theme" : "Switch to night theme");
+}
+
+$("btnSound").onclick = () => {
+    setMuted(!isMuted());
+    renderToolbar();
+};
+$("btnTheme").onclick = () => {
+    toggleTheme();
+    renderToolbar();
+};
+
 // ---------- wiring ----------
 
 bindSegment("modeSeg", (v) => {
@@ -234,6 +295,16 @@ $("btnRestart").onclick = onRestart;
 $("btnNewGame").onclick = onNewGame;
 $("btnQuit").onclick = onQuit;
 
+$("winAgain").onclick = onRestart;
+$("winNew").onclick = onNewGame;
+$("winMenu").onclick = onQuit;
+$("winView").onclick = hideWin;
+$("win").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hideWin();
+});
+
+initTheme();
+renderToolbar();
 initBoard($("board"));
 initDice($("dice"));
 api.getState()
