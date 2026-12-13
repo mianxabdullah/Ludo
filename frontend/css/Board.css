@@ -80,7 +80,7 @@
 
 /* Track and home columns */
 .cell {
-    fill: #fff;
+    fill: var(--cell-bg);
     stroke: var(--board-line);
     stroke-width: 0.35;
 }
