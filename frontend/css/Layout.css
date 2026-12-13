@@ -117,7 +117,17 @@ h3 {
 }
 
 .board-wrap {
+    position: relative;
     width: min(92vw, calc(100dvh - 32px), 660px);
+}
+
+.toolbar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 40;
+    display: flex;
+    gap: 8px;
 }
 
 .panel {
@@ -138,6 +148,10 @@ h3 {
 }
 
 @media (max-width: 900px) {
+    #app {
+        padding-top: 64px;
+    }
+
     .game-layout {
         grid-template-columns: 1fr;
         justify-items: center;
