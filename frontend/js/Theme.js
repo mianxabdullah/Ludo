@@ -36,3 +36,28 @@ export function toggleTheme() {
     }
     return next;
 }
+
+// Colour-blind aids: shapes and numbers on pawns and yards.
+const CB_KEY = "ludo.cb";
+
+export const getCb = () => document.documentElement.dataset.cb === "on";
+
+export function initCb() {
+    try {
+        if (localStorage.getItem(CB_KEY) === "1") document.documentElement.dataset.cb = "on";
+    } catch {
+        // Storage can be blocked. The aids start off.
+    }
+}
+
+export function toggleCb() {
+    const on = !getCb();
+    if (on) document.documentElement.dataset.cb = "on";
+    else delete document.documentElement.dataset.cb;
+    try {
+        localStorage.setItem(CB_KEY, on ? "1" : "0");
+    } catch {
+        // Not saved, still applied for this visit.
+    }
+    return on;
+}
