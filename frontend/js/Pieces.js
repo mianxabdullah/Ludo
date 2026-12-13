@@ -18,6 +18,13 @@ const PAWN = `
         <ellipse class="p-collar" cx="0" cy="-0.9" rx="2.5" ry="0.9"></ellipse>
         <circle class="p-head" cx="0" cy="-2.9" r="2.6"></circle>
         <ellipse class="p-shine" cx="-0.9" cy="-3.8" rx="0.9" ry="0.6"></ellipse>
+        <g class="cb-marks" transform="translate(0 -2.9)">
+          <circle class="cb-red" r="1.1"></circle>
+          <polygon class="cb-green" points="0,-1.3 1.25,0.95 -1.25,0.95"></polygon>
+          <rect class="cb-yellow" x="-1" y="-1" width="2" height="2"></rect>
+          <polygon class="cb-blue" points="0,-1.4 1.3,0 0,1.4 -1.3,0"></polygon>
+        </g>
+        <text class="cb-num" x="0" y="3" text-anchor="middle"></text>
       </g>
     </g>
   </g>`;
@@ -53,6 +60,14 @@ function finishLayout(n, colour) {
 }
 
 const registry = new WeakMap();
+
+// Plain-words position of a piece, used in the screen reader label.
+function where(step) {
+    if (step === -1) return "in the yard";
+    if (step === STEP_FINAL) return "home";
+    if (step > 50) return "in the home column";
+    return `${step} steps from its start`;
+}
 
 // ---------- helpers used by Anim.js ----------
 
@@ -106,7 +121,7 @@ function createPawn() {
     });
     g.addEventListener("pointerenter", () => showGhost(g));
     g.addEventListener("pointerleave", () => hideGhost(g));
-    g.addEventListener("focus", () => showGhost(g));
+    g.addEventListener("focus", () => g.matches(":focus-visible") && showGhost(g));
     g.addEventListener("blur", () => hideGhost(g));
     return g;
 }
@@ -164,6 +179,8 @@ export function drawPieces(layer, s, onPick) {
         g.dataset.player = item.pi;
         g.dataset.piece = item.i;
         g.setAttribute("class", "piece " + item.colour + (item.canMove ? " movable" : ""));
+        g.querySelector(".hit").setAttribute("r", item.canMove ? 9 : 6);
+        g.querySelector(".cb-num").textContent = item.i + 1;
         g.style.transform = `translate(${item.x.toFixed(2)}px, ${item.y.toFixed(2)}px)`;
         g.querySelector(".p-scale").style.transform = `scale(${item.scale})`;
         g.setAttribute("role", item.canMove ? "button" : "img");
@@ -176,7 +193,7 @@ export function drawPieces(layer, s, onPick) {
 
         g.setAttribute(
             "aria-label",
-            `${s.players[item.pi].name}, ${item.colour} piece ${item.i + 1}${item.canMove ? ", can move" : ""}`
+            `${s.players[item.pi].name}, ${item.colour} piece ${item.i + 1}, ${where(item.step)}${item.canMove ? ", can move" : ""}`
         );
         return g;
     });
