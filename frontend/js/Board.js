@@ -57,6 +57,14 @@ function defineGradients(root) {
     }
 }
 
+// A simple shape per colour so players do not depend on colour alone: circle, triangle, square, diamond.
+const SYMBOLS = {
+    red: (parent) => svg("circle", { cx: 0, cy: 0, r: 1.3, class: "cb-shape" }, parent),
+    green: (parent) => svg("polygon", { points: "0,-1.5 1.45,1.1 -1.45,1.1", class: "cb-shape" }, parent),
+    yellow: (parent) => svg("rect", { x: -1.2, y: -1.2, width: 2.4, height: 2.4, class: "cb-shape" }, parent),
+    blue: (parent) => svg("polygon", { points: "0,-1.7 1.6,0 0,1.7 -1.6,0", class: "cb-shape" }, parent),
+};
+
 function drawCell(parent, col, row, classes, safe) {
     const x = col * CELL;
     const y = row * CELL;
@@ -80,6 +88,8 @@ export function initBoard(board) {
         const group = svg("g", { class: "yard-group " + colour, "data-colour": colour }, root);
         svg("rect", { x: yc * CELL, y: yr * CELL, width: 6 * CELL, height: 6 * CELL, class: "yard-outer " + colour }, group);
         svg("rect", { x: (yc + 1) * CELL, y: (yr + 1) * CELL, width: 4 * CELL, height: 4 * CELL, rx: 5, class: "yard-inner" }, group);
+        const mark = svg("g", { class: "cb-board", transform: `translate(${(yc + 3) * CELL} ${(yr + 3) * CELL}) scale(2.6)` }, group);
+        SYMBOLS[colour](mark);
         SLOTS[colour].forEach(([c, r]) => {
             const cx = (c + 0.5) * CELL;
             const cy = (r + 0.5) * CELL;
