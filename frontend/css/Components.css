@@ -16,6 +16,7 @@ button {
     box-shadow: var(--shadow-m);
 }
 
+.card h1,
 .card h2 {
     margin-bottom: 18px;
 }
@@ -30,6 +31,7 @@ button {
 
 /* Buttons */
 .btn {
+    min-height: 44px;
     font-weight: 700;
     padding: 0.7rem 1.1rem;
     border-radius: var(--radius-m);
@@ -74,6 +76,7 @@ button {
 .btn-small {
     font-size: 0.8rem;
     padding: 0.5rem 0.3rem;
+    min-height: 44px;
 }
 
 /* Segmented control */
@@ -87,6 +90,7 @@ button {
 }
 
 .segmented button {
+    min-height: 44px;
     border: 0;
     background: transparent;
     color: var(--text-dim);
@@ -115,6 +119,7 @@ button {
 }
 
 .seat input {
+    min-height: 44px;
     font: inherit;
     padding: 0.6rem 0.8rem;
     border-radius: var(--radius-s);
@@ -296,7 +301,6 @@ button {
 .tray {
     display: grid;
     gap: 6px;
-    min-height: 56px;
     align-content: center;
 }
 
@@ -505,8 +509,8 @@ button {
 
 /* Toolbar icon buttons */
 .icon-btn {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     display: grid;
     place-items: center;
     border-radius: 50%;
@@ -516,6 +520,11 @@ button {
     font-size: 1.15rem;
     cursor: pointer;
     transition: transform 0.12s var(--ease), background 0.12s;
+}
+
+.icon-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
 }
 
 .icon-btn:hover {
@@ -700,18 +709,12 @@ button {
     box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-/* Roll button wears the colour of the active player */
+/* Roll button wears the colour of the active player. Dark text keeps the contrast above 4:1 on every colour. */
 .btn-roll {
     background: var(--c);
-    color: #fff;
+    color: #14173d;
     border-color: transparent;
     box-shadow: 0 4px 0 var(--cd);
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
-}
-
-.btn-roll.yellow {
-    color: #2b2200;
-    text-shadow: none;
 }
 
 .btn-roll:hover:not(:disabled) {
@@ -738,5 +741,44 @@ button {
     .btn-roll.ready:not(:disabled),
     .banner.pop {
         animation: none;
+    }
+}
+
+/* Colour-blind aids: each colour also gets a shape, so the shape can be read when hues look alike. */
+[data-cb="on"] .dot {
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 0.7em;
+    line-height: 1;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+}
+
+[data-cb="on"] .red .dot::after {
+    content: "\25CF";
+}
+
+[data-cb="on"] .green .dot::after {
+    content: "\25B2";
+}
+
+[data-cb="on"] .yellow .dot::after {
+    content: "\25A0";
+}
+
+[data-cb="on"] .blue .dot::after {
+    content: "\25C6";
+}
+
+/* Reduced motion: remove every CSS animation and transition. Script animations check the same setting. */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
     }
 }
