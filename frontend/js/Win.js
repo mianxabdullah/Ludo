@@ -6,8 +6,15 @@ import { sfx } from "./Sound.js";
 
 let shown = false;
 
+// While the overlay is open the page behind it cannot be reached with Tab or a screen reader.
+function setBackgroundInert(value) {
+    $("app").inert = value;
+    document.querySelector(".toolbar").inert = value;
+}
+
 export function hideWin() {
     $("win").hidden = true;
+    setBackgroundInert(false);
     stopConfetti($("confetti"));
 }
 
@@ -36,6 +43,7 @@ export function showWin(s) {
         .join("");
 
     $("win").hidden = false;
+    setBackgroundInert(true);
     startConfetti($("confetti"));
     sfx.win();
     $("winAgain").focus();
