@@ -3,14 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0d0f2e">
     <title>Ludo</title>
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='1' width='8' height='8' rx='2' fill='%23e63946'/%3E%3Crect x='11' y='1' width='8' height='8' rx='2' fill='%232fb344'/%3E%3Crect x='1' y='11' width='8' height='8' rx='2' fill='%23339af0'/%3E%3Crect x='11' y='11' width='8' height='8' rx='2' fill='%23fcc419'/%3E%3C/svg%3E">
     <script>
         // Apply the saved theme before the page paints, so there is no flash of the wrong one.
-        try { var t = localStorage.getItem("ludo.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
+        try { var t = localStorage.getItem("ludo.theme"); if (t) document.documentElement.dataset.theme = t; if (localStorage.getItem("ludo.cb") === "1") document.documentElement.dataset.cb = "on"; } catch (e) { }
     </script>
     <link rel="stylesheet" href="css/Tokens.css">
     <link rel="stylesheet" href="css/Layout.css">
@@ -22,10 +22,14 @@
     <noscript>JavaScript is required to play this game.</noscript>
 
     <div class="toolbar">
-        <button id="btnSound" class="icon-btn" type="button" aria-label="Mute sound"
-            aria-pressed="false">&#128266;</button>
-        <button id="btnTheme" class="icon-btn" type="button" aria-label="Switch to night theme">&#127769;</button>
+        <button id="btnCb" class="icon-btn" type="button" aria-label="Show shapes and numbers on pieces"
+            aria-pressed="false" title="Colour-blind aids"></button>
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false"
+            title="Sound"></button>
+        <button id="btnTheme" class="icon-btn" type="button" aria-label="Switch to night theme" title="Theme"></button>
     </div>
+
+    <div id="srLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
     <main id="app">
         <!-- Main menu -->
@@ -47,7 +51,7 @@
         <!-- Setup -->
         <section id="setup" class="screen" hidden>
             <div class="card setup-card">
-                <h2>New Game</h2>
+                <h1>New Game</h1>
 
                 <div class="field">
                     <span class="label">Mode</span>
@@ -87,19 +91,23 @@
 
         <!-- Game -->
         <section id="game" class="screen" hidden>
+            <h1 class="sr-only">Ludo game</h1>
             <div class="game-layout">
                 <div class="board-wrap">
                     <div id="board" role="group" aria-label="Ludo board"></div>
-                    <div id="toasts" class="toasts" aria-live="polite"></div>
+                    <div id="toasts" class="toasts"></div>
                 </div>
                 <aside class="panel">
                     <div id="banner" class="banner"></div>
-                    <div class="dice-row">
+                    <div class="actions">
                         <div id="dice" class="dice" role="img" aria-label="Dice"></div>
-                        <div id="tray" class="tray"></div>
+                        <div class="actions-main">
+                            <div id="tray" class="tray"></div>
+                            <button id="btnRoll" class="btn btn-primary btn-big">Roll</button>
+                            <p id="notice" class="notice" role="status" aria-live="polite"></p>
+                        </div>
                     </div>
-                    <button id="btnRoll" class="btn btn-primary btn-big">Roll</button>
-                    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+                    <p class="kbd-hint">Keys: Space or R rolls, 1 to 4 picks a piece.</p>
                     <div id="progress" class="players"></div>
                     <ul id="log" class="log" aria-label="Game log"></ul>
                     <div class="controls">
