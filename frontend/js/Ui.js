@@ -43,6 +43,16 @@ function hint(s, player) {
     return player.is_cpu ? "Computer is rolling" : "Roll the dice";
 }
 
+// Plain sentences for screen readers.
+export function hintText(s) {
+    return hint(s, s.players[s.current]);
+}
+
+export function turnText(s) {
+    if (s.finished) return `${s.players[s.winner].name} wins the game.`;
+    return `${s.players[s.current].name}'s turn. ${hintText(s)}.`;
+}
+
 function chips(list, extraClass = "") {
     return list.map((v) => `<span class="roll-chip ${extraClass}">${v}</span>`).join("");
 }
