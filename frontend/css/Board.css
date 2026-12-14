@@ -257,3 +257,47 @@
 .spark {
     fill: var(--c);
 }
+
+/* Colour-blind aids on the board: shapes on pawn heads and yards, numbers on pawn bodies */
+.cb-marks,
+.cb-num,
+.cb-board {
+    display: none;
+}
+
+[data-cb="on"] .cb-marks,
+[data-cb="on"] .cb-num,
+[data-cb="on"] .cb-board {
+    display: inline;
+}
+
+.cb-marks>* {
+    display: none;
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.7);
+    stroke-width: 0.35;
+    stroke-linejoin: round;
+}
+
+.piece.red .cb-marks .cb-red,
+.piece.green .cb-marks .cb-green,
+.piece.yellow .cb-marks .cb-yellow,
+.piece.blue .cb-marks .cb-blue {
+    display: inline;
+}
+
+.cb-num {
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.8);
+    stroke-width: 0.7;
+    paint-order: stroke;
+    font: 800 3.4px system-ui, sans-serif;
+    pointer-events: none;
+}
+
+.cb-shape {
+    fill: rgba(255, 255, 255, 0.92);
+    stroke: var(--cd);
+    stroke-width: 0.35;
+    stroke-linejoin: round;
+}
