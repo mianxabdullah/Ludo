@@ -592,6 +592,19 @@ button {
     }
 }
 
+/* Smaller toasts on phones so they do not hide the board */
+@media (max-width: 700px) {
+    .toasts {
+        bottom: 8px;
+        gap: 4px;
+    }
+
+    .toast {
+        padding: 5px 11px;
+        font-size: 0.75rem;
+    }
+}
+
 /* Win overlay */
 .overlay {
     position: fixed;
