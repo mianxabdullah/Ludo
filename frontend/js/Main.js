@@ -103,6 +103,14 @@ async function act(fn, { reset = false, onError = flash } = {}) {
     }
 }
 
+// Resolves when no request or animation is running, so Restart, Quit and Start are never lost.
+function whenIdle() {
+    return new Promise((resolve) => {
+        const tick = () => (busy ? setTimeout(tick, 40) : resolve());
+        tick();
+    });
+}
+
 // A roll tumbles the dice, waits for the server, then reveals the result and updates the state.
 async function rollAction(fetcher) {
     if (busy) return;
@@ -161,6 +169,7 @@ async function onRestart() {
     if (!(await sure({ title: "Restart game?", text: "All pieces go back to the yard. The players stay the same.", ok: "Restart" }))) return;
     clearLog();
     hideWin();
+    await whenIdle();
     act(api.restart, { reset: true });
 }
 
@@ -168,6 +177,7 @@ async function onQuit() {
     if (!(await sure({ title: "Quit game?", text: "The current game will be lost.", ok: "Quit", danger: true }))) return;
     clearLog();
     hideWin();
+    await whenIdle();
     act(api.quit, { reset: true });
 }
 
@@ -241,7 +251,7 @@ function renderSetup() {
         .join("");
 }
 
-function startGame() {
+async function startGame() {
     const multi = setup.mode === "multi";
     const body = {
         mode: setup.mode,
@@ -250,6 +260,7 @@ function startGame() {
         names: [...$("names").querySelectorAll("input")].map((input) => input.value),
     };
     clearLog();
+    await whenIdle();
     act(() => api.newGame(body), { reset: true, onError: (m) => ($("setupError").textContent = m) });
 }
 
