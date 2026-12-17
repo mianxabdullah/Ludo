@@ -14,6 +14,24 @@ Related deliverables: D1 (Group Agreement), D2 (Requirements Elicitation), D3 (S
 | Sufyan Ahmad (Team Lead) | BSDSF24M018 |
 | Abdullah Ayub | BSDSF24M029 |
 
+## Screenshots
+
+| Menu | Setup |
+|---|---|
+| ![Menu](docs/screenshots/01-menu.png) | ![Setup](docs/screenshots/02-setup.png) |
+
+| Game, classic theme | Game, night theme |
+|---|---|
+| ![Game](docs/screenshots/03-game-classic.png) | ![Night](docs/screenshots/04-game-night.png) |
+
+| Colour-blind aids | Rules |
+|---|---|
+| ![Colour-blind aids](docs/screenshots/05-colour-blind.png) | ![Rules](docs/screenshots/06-rules.png) |
+
+| Phone | Winner |
+|---|---|
+| ![Phone](docs/screenshots/07-phone.png) | ![Winner](docs/screenshots/08-win.png) |
+
 ## Features
 
 - Two modes: **Single Player** (1 human vs computer players) and **Multiplayer** (2 or more humans on the same screen, remaining seats are computer players)
@@ -26,14 +44,27 @@ Related deliverables: D1 (Group Agreement), D2 (Requirements Elicitation), D3 (S
 - Computer player with a simple priority: finish > capture > leave start > furthest piece
 - Live progress panel (pieces at start, on board, finished) for every player
 - Clear messages for invalid actions, with the game left unchanged
-- Winner announcement, Restart, New Game and Quit during play and after the game
+- Winner announcement with final standings, Restart, New Game and Quit during play and after the game
 - Rules summary from the menu and the game screen
+
+### Interface
+
+- SVG board that scales to any screen, with 3D-style pawns and a 3D dice that tumbles and lands on the rolled value
+- Pawns hop square by square, captured pawns fly back to their yard, and pieces reaching the centre throw sparks
+- Banked sixes and the rolls still to play are shown next to the dice
+- Landing preview (a dashed ring) when hovering or focusing a pawn that can move
+- Sound effects made in the browser (no audio files) with a mute button
+- Classic and night themes, remembered between visits
+- Phone layout with a sticky dice and Roll bar, touch targets of at least 44 px
+- Keyboard play: **Space** or **R** rolls, **1** to **4** moves that piece, **Tab** and **Enter** also work
+- Screen reader messages for every action, and labels that say where each piece is
+- Colour-blind aids (shapes and numbers on pieces and yards) and support for reduced motion
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | HTML, CSS, vanilla JavaScript (no framework) |
+| Frontend | HTML, CSS, vanilla JavaScript with ES modules (no framework, no build step) |
 | Backend | Python 3, FastAPI, Uvicorn, Pydantic |
 | Communication | JSON over HTTP (REST) |
 | Storage | None. Game State lives in server memory |
@@ -51,9 +82,31 @@ Project/
 │   ├── controller.py    # Game Controller (turn flow)
 │   └── main.py          # FastAPI routes + static file serving
 ├── frontend/
-│   ├── index.html       # Menu, setup, game screen, rules dialog
-│   ├── style.css
-│   └── app.js           # UI Layer
+│   ├── index.html       # Menu, setup, game screen, dialogs, win overlay
+│   ├── css/
+│   │   ├── Tokens.css       # Colours, themes, sizes
+│   │   ├── Layout.css       # Page layout, phone layout
+│   │   ├── Board.css        # SVG board, pawns, effects
+│   │   └── Components.css   # Buttons, dice, panels, modals, toasts
+│   └── js/
+│       ├── Main.js        # Wiring, CPU loop, keyboard, state handling
+│       ├── Api.js         # Calls to the backend
+│       ├── Store.js       # Latest snapshot and what changed
+│       ├── Constants.js   # Board geometry and pacing
+│       ├── Board.js       # Builds the SVG board
+│       ├── Pieces.js      # Draws and updates the pawns
+│       ├── Anim.js        # Plays the moves of an action
+│       ├── Dice.js        # 3D dice
+│       ├── Ui.js          # Side panel, banner, log
+│       ├── Win.js         # Winner overlay
+│       ├── Confetti.js    # Confetti on the winner overlay
+│       ├── Modal.js       # Confirm dialog
+│       ├── Toast.js       # Messages over the board
+│       ├── Sound.js       # Sound effects
+│       ├── Theme.js       # Themes and colour-blind aids
+│       └── Icons.js       # Toolbar icons
+├── docs/
+│   └── screenshots/
 └── README.md
 ```
 
@@ -85,16 +138,20 @@ Interactive API docs are available at **http://127.0.0.1:8000/docs**.
 
 > **Windows note:** if `uvicorn` or `pip` is "not recognized", use `python -m uvicorn` and `python -m pip` as shown above. The commands must be run from `backend/`, because `main.py` is in that folder.
 
+> **Blank page or dead buttons:** the browser refuses JavaScript modules that are served as `text/plain`, which some Windows setups do. `backend/main.py` sets the content types explicitly, so make sure you use the current `main.py`. Press F12 and open the Console tab to see the exact error.
+
 ## How to Play
 
 1. Click **New Game**.
 2. Choose Single Player or Multiplayer, the number of players, and (in Multiplayer) the number of humans.
 3. Enter names and click **Start Game**.
-4. On your turn click **Roll**.
-5. If one move is possible, it is made automatically. If several are possible, click one of the highlighted pieces.
+4. On your turn click **Roll**, or press **Space** or **R**.
+5. If one move is possible, it is made automatically. If several are possible, click one of the highlighted pieces, press its number key (**1** to **4**) or Tab to it and press Enter.
 6. The first player to bring all 4 pieces to the centre wins.
 
-Computer players roll and move automatically about half a second apart.
+Computer players pause briefly before each roll and move, so every action can be followed. The pause is set in `frontend/js/Constants.js`.
+
+The toolbar in the top right has three buttons: colour-blind aids, sound on or off, and classic or night theme.
 
 ## Game Rules
 
@@ -138,9 +195,9 @@ Browser (frontend)                   FastAPI server (backend)
 ┌────────────────┐   HTTP / JSON   ┌───────────────────────────────┐
 │   UI Layer     │ <────────────>  │ main.py (routes)              │
 │ index.html     │                 │        │                      │
-│ style.css      │                 │   Game Controller             │
-│ app.js         │                 │    ├── Dice Module            │
-└────────────────┘                 │    ├── Rules Engine           │
+│ css/ and js/   │                 │   Game Controller             │
+└────────────────┘                 │    ├── Dice Module            │
+                                   │    ├── Rules Engine           │
                                    │    ├── CPU Player             │
                                    │    └── Game State             │
                                    └───────────────────────────────┘
@@ -148,7 +205,7 @@ Browser (frontend)                   FastAPI server (backend)
 
 | Component | File | Responsibility |
 |---|---|---|
-| UI Layer | `frontend/app.js` | Draws board, pieces, dice, progress and messages. Sends actions to the API. Applies no rules. |
+| UI Layer | `frontend/index.html`, `frontend/css/`, `frontend/js/` | Draws board, pieces, dice, progress and messages. Plays animations. Sends actions to the API. Applies no rules. |
 | Game Controller | `backend/controller.py` | Setup, turn order, roll/move flow, extra rolls, restart, new game, quit |
 | Game State | `backend/state.py` | Seats, piece positions, current turn, winner |
 | Dice Module | `backend/dice.py` | Random integer 1 to 6 using `random.SystemRandom` |
@@ -169,6 +226,10 @@ Roll
                     -> all 4 pieces finished?      -> winner, game over
                     -> otherwise pass turn to next seat
 ```
+
+### How the frontend stays in sync
+
+Every API call returns the full snapshot. `Store.js` keeps the latest one. When an action changes the board, `Main.js` hands the snapshot's `moves` list to `Anim.js`, which replays each move (hops, captures, finishes) on the existing pawns. Only after the animation does the panel show the new turn, and `Pieces.js` then places every pawn exactly where the snapshot says. The UI never decides what is legal. The landing preview ring is the only arithmetic in the UI, and it is display only.
 
 ## API Reference
 
@@ -194,6 +255,10 @@ Base URL: `http://127.0.0.1:8000/api`. All responses are the full game snapshot.
 | `phase` | `roll`, `move` or `over` |
 | `movable` | piece indices the active player may choose |
 | `last_roll` | last dice value shown |
+| `dice_value` | the roll being played while a piece is chosen |
+| `pending_rolls` | rolls still to be played after `dice_value` |
+| `rolls_collected` | sixes banked so far in the current sequence |
+| `moves` | piece moves made by the last action: `player`, `piece`, `roll`, `from`, `to`, `captured`, `finished_piece` |
 | `events` | messages produced by the last action |
 | `winner`, `finished` | result of the game |
 
@@ -207,39 +272,24 @@ curl -X POST http://127.0.0.1:8000/api/new \
 
 ## Configuration
 
-All values that can change are in `backend/config.py` (NFR 5.6.1): number of players, pieces per player, track length, start and safe squares, final step, and the number of consecutive sixes that cancel (`SIX_CANCEL_GROUP`). The CPU pace is set by the 500 ms timer in `frontend/app.js`.
-
-## Quick Tests
-
-Run these inside `backend/`.
-
-```bash
-# Dice is fair (each value near 10000)
-python -c "import dice, collections; print(collections.Counter(dice.roll() for _ in range(60000)))"
-
-# Three-sixes rule. Expected: [4] [5] [6, 3] [2]
-python -c "import rules; print(rules.resolve_rolls(3,4), rules.resolve_rolls(6,5), rules.resolve_rolls(4,3), rules.resolve_rolls(0,2))"
-
-# CPU prefers finishing. Expected: 2
-python -c "from state import GameState; import cpu, rules; g=GameState([{'name':'A','is_cpu':True},{'name':'B','is_cpu':True}]); g.current=0; g.players[0].pieces=[10,-1,50,-1]; print(cpu.choose_piece(g,6,rules.valid_moves(g,6)))"
-```
+All values that can change are in `backend/config.py` (NFR 5.6.1): number of players, pieces per player, track length, start and safe squares, final step, and the number of consecutive sixes that cancel (`SIX_CANCEL_GROUP`). The pace of the dice and of the computer players is set in `frontend/js/Constants.js` (`ROLL_MS`, `CPU_ROLL_DELAY_MS`, `CPU_MOVE_DELAY_MS`).
 
 ## Mapping to D3 Requirements
 
 | D3 requirement | Where it is implemented |
 |---|---|
-| REQ-PLAYER1.1 Start a new game | `index.html` menu, `app.js` |
-| REQ-PLAYER2.1 Mode, seats, names | `controller.new_game`, setup screen |
+| REQ-PLAYER1.1 Start a new game | `index.html` menu, `js/Main.js` |
+| REQ-PLAYER2.1 Mode, seats, names | `controller.new_game`, setup screen in `js/Main.js` |
 | REQ-PLAYER5.1 Rules summary | Rules dialog in `index.html` |
-| REQ-PLAYER6.1 Roll the dice | `dice.py`, `controller._do_roll` |
-| REQ-PLAYER7.1 Move a piece | `controller._advance`, `rules.apply_move` |
-| REQ-PLAYER8.1 Turn management | `state.next_turn`, turn banner in `app.js` |
-| REQ-PLAYER9.1 Reject invalid moves | `rules.check_move`, `GameError` messages |
-| REQ-PLAYER10.1 Capture | `rules.apply_move` |
-| REQ-PLAYER12.1 Progress and redraw | `state.Player.progress`, `render()` in `app.js` |
-| REQ-PLAYER13.1 Computer player | `cpu.py`, `controller.cpu_step` |
-| REQ-PLAYER15.1 Announce winner | `rules.apply_move`, `controller._do_move` |
-| REQ-PLAYER16.1 Restart, New Game, Quit | `controller.restart`, `controller.quit`, control buttons |
+| REQ-PLAYER6.1 Roll the dice | `dice.py`, `controller._do_roll`, `js/Dice.js` |
+| REQ-PLAYER7.1 Move a piece | `controller._advance`, `rules.apply_move`, `js/Pieces.js`, `js/Anim.js` |
+| REQ-PLAYER8.1 Turn management | `state.next_turn`, turn banner in `js/Ui.js` |
+| REQ-PLAYER9.1 Reject invalid moves | `rules.check_move`, `GameError` messages, notice in `js/Ui.js` |
+| REQ-PLAYER10.1 Capture | `rules.apply_move`, capture effect in `js/Anim.js` |
+| REQ-PLAYER12.1 Progress and redraw | `state.Player.progress`, `renderPanel()` in `js/Ui.js`, `drawPieces()` in `js/Pieces.js` |
+| REQ-PLAYER13.1 Computer player | `cpu.py`, `controller.cpu_step`, CPU loop in `js/Main.js` |
+| REQ-PLAYER15.1 Announce winner | `rules.apply_move`, `controller._do_move`, `js/Win.js` |
+| REQ-PLAYER16.1 Restart, New Game, Quit | `controller.restart`, `controller.quit`, control buttons in `js/Main.js` |
 | NFR 5.6.1 Rules only in Rules Engine | `rules.py`, `config.py` |
 | NFR 5.7.1 Fair dice, CPU has no advantage | `dice.py`, `cpu.py` |
 
@@ -252,12 +302,9 @@ D3 specified a fully client-side game with no server (NFR 5.2.1, Section 3.4). T
 - One game at a time. The server keeps a single shared game, so all browser tabs see the same game.
 - Multiplayer is hot-seat (humans share one screen). It is not online multiplayer.
 - Game State is in memory only. Restarting the server clears the game, and refreshing the page resumes the running game.
-- No automated test suite yet. Only the quick tests above.
 - The "Quit" button on the main menu only shows a closing message, since a web page cannot close the tab by itself.
 
 ## Possible Future Work
 
 - Per-game IDs and WebSockets for real online multiplayer
-- Automated tests with `pytest` for the Rules Engine
 - Smarter CPU strategy (safe-square awareness)
-- Sound effects and piece animations
